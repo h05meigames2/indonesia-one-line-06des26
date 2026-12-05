@@ -10,25 +10,36 @@ import sys
 
 LINE = (
     "I watched sunrise spill gold over Mount Bromo, ate rendang still "
-    "steaming from a roadside warung, and fell asleep to waves on a beach "
+    "steaming from a roadside warung, and fell asleep to waves lapping a beach "
     "no postcard ever captured; Indonesia does that to you in a single day."
 )
+
+
+def validate_line(line: str) -> list[str]:
+    """Return a list of problems with the line; empty means it is valid."""
+    problems: list[str] = []
+    if not (1 <= len(line) <= 280):
+        problems.append(f"line is {len(line)} chars, must be 1-280")
+    if "\n" in line or "\r" in line or "\t" in line:
+        problems.append("line must be a single line (no newline/tab)")
+    if not line.strip():
+        problems.append("line must not be only whitespace")
+    if line != line.strip():
+        problems.append("line must not have leading/trailing whitespace")
+    if "  " in line:
+        problems.append("line must not contain double spaces")
+    if not line.endswith((".", "!", "?")):
+        problems.append("line must end with a sentence-ending punctuation mark")
+    return problems
 
 
 def main() -> int:
     # Gate checks, mirroring the competition gate: UTF-8 text, 1-280 chars,
     # one line, not only whitespace.
-    if not (1 <= len(LINE) <= 280):
-        print(f"line is {len(LINE)} chars, must be 1-280", file=sys.stderr)
-        return 1
-    if "\n" in LINE or "\r" in LINE or "\t" in LINE:
-        print("line must be a single line", file=sys.stderr)
-        return 1
-    if not LINE.strip():
-        print("line must not be only whitespace", file=sys.stderr)
-        return 1
-    if LINE != LINE.strip():
-        print("line must not have leading/trailing whitespace", file=sys.stderr)
+    problems = validate_line(LINE)
+    if problems:
+        for problem in problems:
+            print(f"invalid line: {problem}", file=sys.stderr)
         return 1
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
